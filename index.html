@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}img{max-width:100%}</style></head><body>
+<title>축구 전술 보드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: pitch on the left as the working surface, roster and controls in a side panel; stacks on phones */
+:root{
+  --page:#EEF3EF; --panel:#FFFFFF; --ink:#13201A; --sub:#5A6B62; --line:#D6E0DA;
+  --accent:#0E8F5A; --accentL:#DDF3E8; --away:#D64545;
+  --grass1:#2E8B4E; --grass2:#2A8048; --chalk:rgba(255,255,255,.85);
+  --f:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#0E1512;--panel:#16201B;--ink:#E6EEE9;--sub:#9DB0A6;--line:#26332C;--accentL:#173A2A;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0E1512;--panel:#16201B;--ink:#E6EEE9;--sub:#9DB0A6;--line:#26332C;--accentL:#173A2A;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--f);margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-block:22px 36px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:26px;margin:0;letter-spacing:-.5px;text-wrap:balance}
+h1 b{color:var(--accent)}
+header p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.pitchBox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+select,.tb{font:700 13.5px var(--f);border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:10px;padding:8px 11px;cursor:pointer}
+.tb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tb:focus-visible,select:focus-visible,.tok:focus-visible,.bench button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pitch{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:68/105;border-radius:10px;overflow:hidden;touch-action:none;user-select:none;
+ background:repeating-linear-gradient(0deg,var(--grass1) 0 10%,var(--grass2) 10% 20%)}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+.tok{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#0E3B26;border:3px solid var(--accent);
+ display:flex;align-items:center;justify-content:center;font:900 16px var(--f);cursor:grab;box-shadow:0 3px 8px rgba(0,0,0,.3);z-index:3;touch-action:none}
+.tok span{position:absolute;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11.5px var(--f);color:#fff;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:6px}
+.tok.gk{background:#FFD54A;border-color:#B98A00}
+.tok.away{background:var(--away);color:#fff;border-color:#8E2424;width:34px;height:34px;margin:-17px 0 0 -17px;font-size:13px}
+.tok.ball{width:22px;height:22px;margin:-11px 0 0 -11px;border:0;background:radial-gradient(circle at 35% 35%,#fff 0 40%,#ddd 41% 60%,#333 61%);z-index:4}
+.tok.sel{box-shadow:0 0 0 4px #FFE14D,0 3px 8px rgba(0,0,0,.3)}
+.tok.drag{cursor:grabbing;z-index:6;transform:scale(1.1)}
+.draw .tok{pointer-events:none}
+@media (max-width:520px){.tok{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:13px;border-width:2px}.tok span{top:33px;font-size:9.5px;padding:0 4px}.tok.away{width:26px;height:26px;margin:-13px 0 0 -13px;font-size:11px}.tok.ball{width:16px;height:16px;margin:-8px 0 0 -8px}}
+.hint{font-size:12.5px;color:var(--sub);margin:10px 2px 0;line-height:1.5}
+.side{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.card h2 small{font-weight:600;color:var(--sub);font-size:12px}
+.bench{display:grid;gap:6px}
+.bench button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:12px;padding:8px 10px;font:600 13.5px var(--f);cursor:pointer}
+.bench button i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--accentL);color:var(--accent);font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.bench button small{margin-left:auto;color:var(--sub);font-size:12px}
+.bench button.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.bench button.on{opacity:.55}
+.saves{display:grid;gap:6px}
+.saves div{display:flex;gap:6px}
+.saves button{flex:1;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:10px;padding:8px;font:700 13px var(--f);cursor:pointer;text-align:left}
+.saves button.del{flex:none;width:36px;text-align:center;color:var(--sub)}
+.row2{display:flex;gap:8px}
+.row2 input{flex:1;min-width:0;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:10px;padding:8px 10px;font:500 13px var(--f)}
+.btn{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px 13px;font:800 13px var(--f);cursor:pointer}
+.msg{font-size:12.5px;color:var(--accent);min-height:18px;margin-top:6px}
+.foot{font-size:12px;color:var(--sub);margin-top:14px}
+</style>
+
+<div class="wrap">
+ <header><div><h1>축구 <b>전술 보드</b></h1><p>포메이션을 고르고 선수를 끌어서 옮기세요. 화살표로 움직임도 그릴 수 있습니다.</p></div></header>
+ <div class="grid">
+  <div class="pitchBox">
+   <div class="bar">
+    <select id="mode" aria-label="경기 인원"><option value="11">11인제</option><option value="8">8인제 (유소년)</option><option value="5">5인제 (풋살)</option></select>
+    <select id="form" aria-label="포메이션"></select>
+    <button class="tb" id="tMove" aria-pressed="true">선수 이동</button>
+    <button class="tb" id="tDraw" aria-pressed="false">화살표 그리기</button>
+    <button class="tb" id="tAway" aria-pressed="false">상대팀 표시</button>
+    <button class="tb" id="tClear">그림 지우기</button>
+   </div>
+   <div class="pitch" id="pitch">
+    <svg viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true">
+     <g fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".35">
+      <rect x="1.5" y="1.5" width="65" height="102"/>
+      <line x1="1.5" y1="52.5" x2="66.5" y2="52.5"/>
+      <circle cx="34" cy="52.5" r="9.15"/>
+      <rect x="13.85" y="1.5" width="40.3" height="16.5"/><rect x="24.85" y="1.5" width="18.3" height="5.5"/>
+      <rect x="13.85" y="87" width="40.3" height="16.5"/><rect x="24.85" y="98" width="18.3" height="5.5"/>
+      <path d="M26.7 18 A9.15 9.15 0 0 0 41.3 18"/><path d="M26.7 87 A9.15 9.15 0 0 1 41.3 87"/>
+     </g>
+     <g fill="rgba(255,255,255,.85)"><circle cx="34" cy="52.5" r=".5"/><circle cx="34" cy="12.5" r=".4"/><circle cx="34" cy="92.5" r=".4"/></g>
+    </svg>
+    <svg id="ink" viewBox="0 0 68 105" preserveAspectRatio="none" style="z-index:2;pointer-events:none">
+     <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FFE14D"/></marker></defs>
+     <g id="lines" fill="none" stroke="#FFE14D" stroke-width=".7" stroke-linecap="round" stroke-dasharray="1.6 1.1" marker-end="url(#ah)"></g>
+    </svg>
+   </div>
+   <p class="hint" id="hint">선수를 끌어서 옮기세요. 명단에서 선수를 고른 뒤 경기장 위 선수를 누르면 교체됩니다.</p>
+  </div>
+  <div class="side">
+   <div class="card"><h2>선수 명단 <small>U-12 선수반 · 가상 명단</small></h2><div class="bench" id="bench"></div></div>
+   <div class="card"><h2>작전 저장</h2>
+    <div class="row2"><input id="sName" placeholder="예: 주말 리그 1쿼터" aria-label="작전 이름"><button class="btn" id="save">저장</button></div>
+    <div class="msg" id="msg"></div><div class="saves" id="saves"></div></div>
+  </div>
+ </div>
+ <p class="foot">GK'S APP 축구 클럽 웹앱 기능 예시입니다. 실제 제작 시 코치가 만든 작전을 선수·학부모님 화면에 공유하는 기능까지 연결할 수 있습니다.</p>
+</div>
+
+<script>
+const ROSTER=[[1,'김준서','GK'],[2,'이도윤','DF'],[3,'박시우','DF'],[4,'최하준','DF'],[5,'정은우','DF'],[6,'강지호','MF'],[7,'윤서진','MF'],[8,'임도현','MF'],[9,'한유찬','FW'],[10,'오승민','FW'],[11,'송태윤','FW'],[12,'조현서','GK'],[13,'신민재','DF'],[14,'백건우','MF'],[15,'권이안','FW'],[16,'유하람','MF']];
+// coordinates: x 0-100 (left→right), y 0-100 (own goal at bottom = 100)
+const F={
+ '11':{'4-4-2':[[50,91],[15,74],[38,77],[62,77],[85,74],[15,52],[38,55],[62,55],[85,52],[38,30],[62,30]],
+       '4-3-3':[[50,91],[15,74],[38,77],[62,77],[85,74],[30,55],[50,60],[70,55],[18,30],[50,25],[82,30]],
+       '4-2-3-1':[[50,91],[15,74],[38,77],[62,77],[85,74],[38,62],[62,62],[18,42],[50,44],[82,42],[50,24]],
+       '3-5-2':[[50,91],[28,77],[50,79],[72,77],[10,52],[33,58],[50,52],[67,58],[90,52],[38,28],[62,28]]},
+ '8':{'3-3-1':[[50,91],[22,72],[50,75],[78,72],[22,48],[50,52],[78,48],[50,26]],
+      '2-3-2':[[50,91],[33,74],[67,74],[18,52],[50,55],[82,52],[36,28],[64,28]],
+      '3-2-2':[[50,91],[22,72],[50,75],[78,72],[35,52],[65,52],[35,28],[65,28]]},
+ '5':{'1-2-1':[[50,91],[50,72],[22,52],[78,52],[50,30]],
+      '2-2':[[50,91],[30,68],[70,68],[30,36],[70,36]],
+      '3-1':[[50,91],[18,64],[50,68],[82,64],[50,32]]}};
+const AWAY={'11':[[50,7],[15,26],[38,23],[62,23],[85,26],[15,45],[38,44],[62,44],[85,45],[38,62],[62,62]],'8':[[50,7],[22,28],[50,25],[78,28],[22,50],[50,47],[78,50],[50,70]],'5':[[50,7],[50,28],[22,48],[78,48],[50,66]]};
+const S={mode:'11',form:'4-4-2',onField:[],pos:[],away:false,awayPos:[],ball:[50,50],tool:'move',lines:[],sel:null,saves:[]};
+const $=id=>document.getElementById(id), pitch=$('pitch');
+function loadSaves(){try{S.saves=JSON.parse(localStorage.getItem('tb_saves')||'[]')}catch(e){S.saves=[]}}
+function storeSaves(){try{localStorage.setItem('tb_saves',JSON.stringify(S.saves))}catch(e){}}
+function setForm(keepPlayers){
+ const pts=F[S.mode][S.form], n=pts.length;
+ if(!keepPlayers||S.onField.length!==n){const gk=ROSTER.find(p=>p[2]==='GK'),rest=ROSTER.filter(p=>p!==gk);S.onField=[gk[0],...rest.slice(0,n-1).map(p=>p[0])];}
+ S.pos=pts.map(p=>p.slice()); S.awayPos=pts.map((p,i)=>i===0?[50,8]:[Math.max(5,Math.min(95,p[0]+8)),Math.max(6,100-p[1]-4)]); S.ball=[50,50]; draw();
+}
+function fillForms(){$('form').innerHTML=Object.keys(F[S.mode]).map(k=>`<option>${k}</option>`).join('');S.form=Object.keys(F[S.mode])[0];$('form').value=S.form;}
+function draw(){
+ pitch.querySelectorAll('.tok').forEach(e=>e.remove());
+ S.onField.forEach((num,i)=>{const p=ROSTER.find(r=>r[0]===num);const t=document.createElement('div');t.className='tok'+(i===0?' gk':'')+(S.sel&&S.sel.field===i?' sel':'');t.tabIndex=0;t.dataset.i=i;t.setAttribute('role','button');t.setAttribute('aria-label',`${p[0]}번 ${p[1]}`);t.innerHTML=`${p[0]}<span>${p[1]}</span>`;place(t,S.pos[i]);pitch.appendChild(t)});
+ if(S.away)S.awayPos.forEach((p,i)=>{const t=document.createElement('div');t.className='tok away';t.dataset.a=i;t.textContent=i+1;place(t,p);pitch.appendChild(t)});
+ const b=document.createElement('div');b.className='tok ball';b.dataset.ball=1;b.setAttribute('aria-label','공');place(b,S.ball);pitch.appendChild(b);
+ $('lines').innerHTML=S.lines.map(l=>`<line x1="${l[0]*.68}" y1="${l[1]*1.05}" x2="${l[2]*.68}" y2="${l[3]*1.05}"/>`).join('');
+ $('bench').innerHTML=ROSTER.map(p=>{const on=S.onField.includes(p[0]);return `<button data-n="${p[0]}" class="${on?'on':''} ${S.sel&&S.sel.bench===p[0]?'sel':''}"><i>${p[0]}</i>${p[1]}<small>${p[2]} · ${on?'출전':'대기'}</small></button>`}).join('');
+ $('saves').innerHTML=S.saves.map((s,i)=>`<div><button data-load="${i}">${s.name} <small style="color:var(--sub)">· ${s.mode}인제 ${s.form}</small></button><button class="del" data-del="${i}" aria-label="${s.name} 삭제">✕</button></div>`).join('')||'<span style="font-size:12.5px;color:var(--sub)">저장한 작전이 없습니다.</span>';
+ pitch.classList.toggle('draw',S.tool==='draw');
+}
+const place=(el,p)=>{el.style.left=p[0]+'%';el.style.top=p[1]+'%'};
+function pt(e){const r=pitch.getBoundingClientRect();return [Math.max(2,Math.min(98,(e.clientX-r.left)/r.width*100)),Math.max(2,Math.min(98,(e.clientY-r.top)/r.height*100))]}
+let drag=null,moved=false,line=null;
+pitch.addEventListener('pointerdown',e=>{
+ if(S.tool==='draw'){const p=pt(e);line=[p[0],p[1],p[0],p[1]];S.lines.push(line);pitch.setPointerCapture(e.pointerId);draw();return}
+ const t=e.target.closest('.tok');if(!t)return;drag=t;moved=false;t.classList.add('drag');t.setPointerCapture(e.pointerId);
+});
+pitch.addEventListener('pointermove',e=>{
+ if(line){const p=pt(e);line[2]=p[0];line[3]=p[1];$('lines').lastElementChild?.setAttribute('x2',p[0]*.68);$('lines').lastElementChild?.setAttribute('y2',p[1]*1.05);return}
+ if(!drag)return;moved=true;const p=pt(e);place(drag,p);
+ if(drag.dataset.i!=null)S.pos[+drag.dataset.i]=p;else if(drag.dataset.a!=null)S.awayPos[+drag.dataset.a]=p;else S.ball=p;
+});
+pitch.addEventListener('pointerup',e=>{
+ if(line){if(Math.hypot(line[2]-line[0],line[3]-line[1])<3)S.lines.pop();line=null;draw();return}
+ if(!drag)return;const t=drag;drag.classList.remove('drag');drag=null;
+ if(!moved&&t.dataset.i!=null)tapField(+t.dataset.i);
+});
+function tapField(i){
+ if(S.sel&&S.sel.bench!=null){const n=S.sel.bench;if(!S.onField.includes(n)){S.onField[i]=n;flash(`${n}번 선수로 교체했습니다.`)}S.sel=null;draw();return}
+ if(S.sel&&S.sel.field!=null&&S.sel.field!==i){const a=S.sel.field;[S.onField[a],S.onField[i]]=[S.onField[i],S.onField[a]];S.sel=null;flash('두 선수의 자리를 바꿨습니다.');draw();return}
+ S.sel=S.sel&&S.sel.field===i?null:{field:i};hint(S.sel?'다른 선수를 누르면 자리가 바뀌고, 명단에서 대기 선수를 누르면 교체됩니다.':null);draw();
+}
+pitch.addEventListener('keydown',e=>{const t=e.target.closest('.tok');if(!t||t.dataset.i==null)return;const i=+t.dataset.i,d={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];
+ if(d){e.preventDefault();S.pos[i]=[Math.max(2,Math.min(98,S.pos[i][0]+d[0])),Math.max(2,Math.min(98,S.pos[i][1]+d[1]))];draw();pitch.querySelector(`[data-i="${i}"]`).focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();tapField(i)}});
+$('bench').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;
+ if(S.sel&&S.sel.field!=null){if(!S.onField.includes(n)){S.onField[S.sel.field]=n;flash(`${n}번 선수로 교체했습니다.`)}S.sel=null;draw();return}
+ if(S.onField.includes(n)){flash('이미 경기장에 있는 선수입니다.');return}
+ S.sel=S.sel&&S.sel.bench===n?null:{bench:n};hint(S.sel?'이제 경기장에서 바꿀 선수를 누르세요.':null);draw();});
+function hint(t){$('hint').textContent=t||'선수를 끌어서 옮기세요. 명단에서 선수를 고른 뒤 경기장 위 선수를 누르면 교체됩니다.'}
+function flash(t){$('msg').textContent=t;hint(null);clearTimeout(flash.h);flash.h=setTimeout(()=>$('msg').textContent='',2500)}
+$('mode').onchange=e=>{S.mode=e.target.value;fillForms();S.lines=[];S.sel=null;setForm(false)};
+$('form').onchange=e=>{S.form=e.target.value;S.sel=null;setForm(true)};
+const tools=()=>{$('tMove').setAttribute('aria-pressed',S.tool==='move');$('tDraw').setAttribute('aria-pressed',S.tool==='draw');hint(S.tool==='draw'?'경기장 위를 끌어서 움직임 화살표를 그리세요.':null);draw()};
+$('tMove').onclick=()=>{S.tool='move';tools()};$('tDraw').onclick=()=>{S.tool='draw';S.sel=null;tools()};
+$('tAway').onclick=()=>{S.away=!S.away;$('tAway').setAttribute('aria-pressed',S.away);draw()};
+$('tClear').onclick=()=>{S.lines=[];draw()};
+$('save').onclick=()=>{const name=$('sName').value.trim()||`작전 ${S.saves.length+1}`;S.saves.unshift({name,mode:S.mode,form:S.form,onField:[...S.onField],pos:S.pos.map(p=>p.slice()),lines:S.lines.map(l=>l.slice()),away:S.away,awayPos:S.awayPos.map(p=>p.slice()),ball:S.ball.slice()});storeSaves();$('sName').value='';flash(`"${name}" 저장했습니다.`);draw()};
+$('saves').addEventListener('click',e=>{const l=e.target.closest('[data-load]'),d=e.target.closest('[data-del]');
+ if(l){const s=S.saves[+l.dataset.load];Object.assign(S,JSON.parse(JSON.stringify({mode:s.mode,form:s.form,onField:s.onField,pos:s.pos,lines:s.lines,away:s.away,awayPos:s.awayPos,ball:s.ball})));$('mode').value=S.mode;fillForms();S.form=s.form;$('form').value=s.form;$('tAway').setAttribute('aria-pressed',S.away);S.sel=null;flash(`"${s.name}" 불러왔습니다.`);draw()}
+ if(d){S.saves.splice(+d.dataset.del,1);storeSaves();draw()}});
+loadSaves();fillForms();setForm(false);
+// example arrows so the board opens in a working state
+S.lines=[[85,52,88,30],[15,52,12,30],[62,30,70,18]];draw();
+</script>
+</body></html>
